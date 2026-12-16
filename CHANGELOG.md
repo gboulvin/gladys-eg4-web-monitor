@@ -13,5 +13,18 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the EG4 Web Monitor integration, created from the Gladys JavaScript template.
+- EG4 / Luxpower hybrid inverter device (solar, battery, grid, home consumption, temperature), read locally over Modbus TCP or through the EG4 cloud portal, with the "prefer the local connection" choice and a cloud fallback shown as a degraded badge.
+- Scene triggers `battery_low`, `grid_status_changed` and `inverter_fault`, scene action `refresh_inverter` and the `inverter_status` dashboard widget.
+- A "Test the connection" button in the configuration.
+- Real descriptions and texts in English, French, German and Spanish.
+- Cover image and documentation (en, fr, de, es).
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is at its latest version (0.16.1).
+
+### Removed
+
+- The demonstration devices, weather provider, scene entries and widget of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-eg4-web-monitor/commits/main

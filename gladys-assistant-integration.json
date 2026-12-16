@@ -4,9 +4,9 @@
   "name": "EG4 Web Monitor",
   "description": {
     "en": "EG4 and Luxpower hybrid inverters: production, battery, grid, local (Modbus) or cloud",
-    "fr": "Intégration EG4 Web Monitor pour Gladys Assistant.",
-    "de": "EG4 Web Monitor-Integration für Gladys Assistant.",
-    "es": "Integración de EG4 Web Monitor para Gladys Assistant."
+    "fr": "Onduleurs hybrides EG4 et Luxpower : solaire, batterie, réseau, en local ou via le cloud",
+    "de": "EG4- und Luxpower-Hybridwechselrichter: Solar, Batterie, Netz, lokal oder per Cloud",
+    "es": "Inversores híbridos EG4 y Luxpower: solar, batería, red, en local o mediante la nube"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-eg4-web-monitor:1.0.0",
@@ -18,162 +18,478 @@
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Enter the inverter serial number, then a local address (a Modbus TCP gateway on the RS485 port) and/or your EG4 monitoring account. With both, Gladys prefers the local link and falls back to the cloud.",
+        "fr": "Saisissez le numéro de série de l'onduleur, puis une adresse locale (passerelle Modbus TCP sur le port RS485) et/ou votre compte de supervision EG4. Avec les deux, Gladys préfère le local et bascule sur le cloud.",
+        "de": "Geben Sie die Seriennummer des Wechselrichters ein, dann eine lokale Adresse (Modbus-TCP-Gateway am RS485-Anschluss) und/oder Ihr EG4-Konto. Mit beiden bevorzugt Gladys lokal und wechselt zur Cloud.",
+        "es": "Introduzca el número de serie del inversor y una dirección local (pasarela Modbus TCP en el puerto RS485) y/o su cuenta EG4. Con ambas, Gladys prefiere lo local y recurre a la nube."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/joyfulhouse/eg4_web_monitor",
+          "label": {
+            "en": "Home Assistant integration (reference)",
+            "fr": "Intégration Home Assistant (référence)",
+            "de": "Home-Assistant-Integration (Referenz)",
+            "es": "Integración de Home Assistant (referencia)"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "serial_number",
+      "type": "string",
+      "label": {
+        "en": "Inverter serial number",
+        "fr": "Numéro de série de l'onduleur",
+        "de": "Seriennummer des Wechselrichters",
+        "es": "Número de serie del inversor"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Printed on the inverter label, 10 characters.",
+        "fr": "Imprimé sur l'étiquette de l'onduleur, 10 caractères.",
+        "de": "Auf dem Typenschild des Wechselrichters, 10 Zeichen.",
+        "es": "Impreso en la etiqueta del inversor, 10 caracteres."
+      },
+      "placeholder": {
+        "en": "e.g. 4512345678",
+        "fr": "ex. 4512345678",
+        "de": "z. B. 4512345678",
+        "es": "p. ej. 4512345678"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "local_section",
+      "type": "section",
+      "label": {
+        "en": "Local connection (Modbus TCP)",
+        "fr": "Connexion locale (Modbus TCP)",
+        "de": "Lokale Verbindung (Modbus TCP)",
+        "es": "Conexión local (Modbus TCP)"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Optional. Address of the RS485-to-Ethernet gateway wired to the inverter. Leave empty to use the cloud only.",
+        "fr": "Facultatif. Adresse de la passerelle RS485 vers Ethernet câblée à l'onduleur. Laissez vide pour n'utiliser que le cloud.",
+        "de": "Optional. Adresse des RS485-Ethernet-Gateways am Wechselrichter. Leer lassen, um nur die Cloud zu nutzen.",
+        "es": "Opcional. Dirección de la pasarela RS485 a Ethernet conectada al inversor. Déjela vacía para usar solo la nube."
+      }
     },
     {
-      "key": "unit",
+      "key": "local_host",
+      "type": "string",
+      "label": {
+        "en": "Gateway address",
+        "fr": "Adresse de la passerelle",
+        "de": "Adresse des Gateways",
+        "es": "Dirección de la pasarela"
+      },
+      "description": {
+        "en": "IP address or host name of the Modbus TCP gateway.",
+        "fr": "Adresse IP ou nom d'hôte de la passerelle Modbus TCP.",
+        "de": "IP-Adresse oder Hostname des Modbus-TCP-Gateways.",
+        "es": "Dirección IP o nombre de host de la pasarela Modbus TCP."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      }
+    },
+    {
+      "key": "local_port",
+      "type": "number",
+      "label": {
+        "en": "Gateway port",
+        "fr": "Port de la passerelle",
+        "de": "Port des Gateways",
+        "es": "Puerto de la pasarela"
+      },
+      "default": 502,
+      "min": 1,
+      "max": 65535,
+      "required": false
+    },
+    {
+      "key": "local_unit_id",
+      "type": "number",
+      "label": {
+        "en": "Modbus unit id",
+        "fr": "Identifiant d'unité Modbus",
+        "de": "Modbus-Geräte-ID",
+        "es": "ID de unidad Modbus"
+      },
+      "default": 1,
+      "min": 0,
+      "max": 247,
+      "required": false
+    },
+    {
+      "key": "cloud_section",
+      "type": "section",
+      "label": {
+        "en": "Cloud connection",
+        "fr": "Connexion cloud",
+        "de": "Cloud-Verbindung",
+        "es": "Conexión en la nube"
+      },
+      "description": {
+        "en": "Optional. The account you use on the EG4 monitoring website or app.",
+        "fr": "Facultatif. Le compte utilisé sur le site ou l'application de supervision EG4.",
+        "de": "Optional. Das Konto, das Sie auf der EG4-Überwachungswebsite oder in der App nutzen.",
+        "es": "Opcional. La cuenta que usa en el sitio web o la aplicación de supervisión de EG4."
+      }
+    },
+    {
+      "key": "cloud_region",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "Cloud portal",
+        "fr": "Portail cloud",
+        "de": "Cloud-Portal",
+        "es": "Portal en la nube"
+      },
       "required": false,
-      "default": "celsius",
+      "default": "us",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "us",
+          "label": {
+            "en": "EG4 Electronics (monitor.eg4electronics.com)",
+            "fr": "EG4 Electronics (monitor.eg4electronics.com)",
+            "de": "EG4 Electronics (monitor.eg4electronics.com)",
+            "es": "EG4 Electronics (monitor.eg4electronics.com)"
+          }
+        },
+        {
+          "value": "eu",
+          "label": {
+            "en": "Luxpower Europe (eu.luxpowertek.com)",
+            "fr": "Luxpower Europe (eu.luxpowertek.com)",
+            "de": "Luxpower Europa (eu.luxpowertek.com)",
+            "es": "Luxpower Europa (eu.luxpowertek.com)"
+          }
+        },
+        {
+          "value": "us_luxpower",
+          "label": {
+            "en": "Luxpower America (us.luxpowertek.com)",
+            "fr": "Luxpower Amérique (us.luxpowertek.com)",
+            "de": "Luxpower Amerika (us.luxpowertek.com)",
+            "es": "Luxpower América (us.luxpowertek.com)"
+          }
+        }
       ]
+    },
+    {
+      "key": "cloud_username",
+      "type": "string",
+      "label": {
+        "en": "Account",
+        "fr": "Compte",
+        "de": "Konto",
+        "es": "Cuenta"
+      }
+    },
+    {
+      "key": "cloud_password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
+      }
+    },
+    {
+      "key": "options_section",
+      "type": "section",
+      "label": {
+        "en": "Options",
+        "fr": "Options",
+        "de": "Optionen",
+        "es": "Opciones"
+      }
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the inverter is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de l'onduleur, en secondes (une minute minimum).",
+        "de": "Wie oft der Wechselrichter gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura del inversor, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
+    },
+    {
+      "key": "low_battery_threshold",
+      "type": "number",
+      "label": {
+        "en": "Low battery threshold (%)",
+        "fr": "Seuil de batterie faible (%)",
+        "de": "Schwelle für schwache Batterie (%)",
+        "es": "Umbral de batería baja (%)"
+      },
+      "description": {
+        "en": "The “Battery low” trigger fires when the level falls below it.",
+        "fr": "Le déclencheur « Batterie faible » se déclenche sous ce niveau.",
+        "de": "Der Auslöser „Batterie schwach“ wird unterhalb dieses Wertes ausgelöst.",
+        "es": "El disparador «Batería baja» se activa por debajo de este nivel."
+      },
+      "required": false,
+      "default": 20,
+      "min": 1,
+      "max": 99
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "battery_low",
+      "label": {
+        "en": "Battery low",
+        "fr": "Batterie faible",
+        "de": "Batterie schwach",
+        "es": "Batería baja"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The battery level fell below the configured threshold.",
+        "fr": "Le niveau de la batterie est passé sous le seuil configuré.",
+        "de": "Der Batteriestand ist unter die konfigurierte Schwelle gefallen.",
+        "es": "El nivel de la batería bajó del umbral configurado."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Inverter",
+            "fr": "Onduleur",
+            "de": "Wechselrichter",
+            "es": "Inversor"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "battery_level",
+          "type": "number",
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de batterie (%)",
+            "de": "Batteriestand (%)",
+            "es": "Nivel de batería (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "grid_status_changed",
+      "label": {
+        "en": "Grid status changed",
+        "fr": "État du réseau modifié",
+        "de": "Netzstatus geändert",
+        "es": "Estado de la red cambiado"
+      },
+      "description": {
+        "en": "The utility grid was lost or restored.",
+        "fr": "Le réseau électrique a été coupé ou rétabli.",
+        "de": "Das Stromnetz ist ausgefallen oder wieder verfügbar.",
+        "es": "La red eléctrica se cortó o se restableció."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Inverter",
+            "fr": "Onduleur",
+            "de": "Wechselrichter",
+            "es": "Inversor"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "status",
+          "type": "select",
+          "label": {
+            "en": "Status",
+            "fr": "État",
+            "de": "Status",
+            "es": "Estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "lost",
+              "label": {
+                "en": "Grid lost",
+                "fr": "Réseau coupé",
+                "de": "Netz ausgefallen",
+                "es": "Red cortada"
+              }
+            },
+            {
+              "value": "restored",
+              "label": {
+                "en": "Grid restored",
+                "fr": "Réseau rétabli",
+                "de": "Netz wiederhergestellt",
+                "es": "Red restablecida"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "status",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Status (lost or restored)",
+            "fr": "État (lost ou restored)",
+            "de": "Status (lost oder restored)",
+            "es": "Estado (lost o restored)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "inverter_fault",
+      "label": {
+        "en": "Inverter fault",
+        "fr": "Défaut de l'onduleur",
+        "de": "Wechselrichterfehler",
+        "es": "Fallo del inversor"
+      },
+      "description": {
+        "en": "The inverter reported a new fault code.",
+        "fr": "L'onduleur a signalé un nouveau code de défaut.",
+        "de": "Der Wechselrichter hat einen neuen Fehlercode gemeldet.",
+        "es": "El inversor informó de un nuevo código de fallo."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Inverter",
+            "fr": "Onduleur",
+            "de": "Wechselrichter",
+            "es": "Inversor"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "fault_code",
+          "type": "number",
+          "label": {
+            "en": "Fault code",
+            "fr": "Code de défaut",
+            "de": "Fehlercode",
+            "es": "Código de fallo"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_inverter",
+      "label": {
+        "en": "Refresh the inverter data",
+        "fr": "Actualiser les données de l'onduleur",
+        "de": "Wechselrichterdaten aktualisieren",
+        "es": "Actualizar los datos del inversor"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Read the inverter now instead of waiting for the next refresh.",
+        "fr": "Lit l'onduleur tout de suite sans attendre le prochain rafraîchissement.",
+        "de": "Liest den Wechselrichter sofort, ohne die nächste Aktualisierung abzuwarten.",
+        "es": "Lee el inversor ahora sin esperar a la próxima actualización."
+      },
+      "timeout_seconds": 30,
       "outputs": [
         {
-          "key": "signalled",
+          "key": "battery_level",
+          "type": "number",
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de batterie (%)",
+            "de": "Batteriestand (%)",
+            "es": "Nivel de batería (%)"
+          }
+        },
+        {
+          "key": "solar_power",
+          "type": "number",
+          "label": {
+            "en": "Solar power (W)",
+            "fr": "Puissance solaire (W)",
+            "de": "Solarleistung (W)",
+            "es": "Potencia solar (W)"
+          }
+        },
+        {
+          "key": "grid_available",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Grid available",
+            "fr": "Réseau disponible",
+            "de": "Netz verfügbar",
+            "es": "Red disponible"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "inverter_status",
+      "label": {
+        "en": "Inverter status",
+        "fr": "État de l'onduleur",
+        "de": "Wechselrichterstatus",
+        "es": "Estado del inversor"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Battery, solar, home and grid power, connection, grid and fault status.",
+        "fr": "Batterie, solaire, maison, réseau, connexion et défauts.",
+        "de": "Batterie, Solar, Haus, Netz, Verbindung und Fehlerstatus.",
+        "es": "Batería, solar, casa, red, conexión y estado de fallos."
+      },
+      "icon": "zap",
+      "action_timeout_seconds": 30
     }
   ]
 }
