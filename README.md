@@ -2,7 +2,7 @@
 
 EG4 and Luxpower hybrid inverters: production, battery, grid, local (Modbus) or cloud
 
-_Intégration EG4 Web Monitor pour Gladys Assistant._
+_Onduleurs hybrides EG4 et Luxpower pour Gladys Assistant._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2540"/>
+      <stop offset="1" stop-color="#14507a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- sun -->
+  <g stroke="#ffc83d" stroke-width="8" stroke-linecap="round">
+    <circle cx="150" cy="130" r="36" fill="#ffc83d" stroke="none"/>
+    <path d="M150 62v18M150 180v18M82 130h18M200 130h18M102 82l13 13M185 165l13 13M102 178l13-13M185 95l13-13"/>
+  </g>
+  <!-- inverter -->
+  <rect x="300" y="90" width="200" height="150" rx="16" fill="#f4f7fa"/>
+  <rect x="322" y="112" width="156" height="54" rx="8" fill="#14507a"/>
+  <path d="M410 118l-26 26h20l-8 16 28-30h-20z" fill="#ffc83d"/>
+  <circle cx="340" cy="206" r="8" fill="#3ddc84"/>
+  <circle cx="368" cy="206" r="8" fill="#ffc83d"/>
+  <rect x="400" y="198" width="76" height="16" rx="4" fill="#c5d0da"/>
+  <!-- battery -->
+  <rect x="610" y="110" width="110" height="130" rx="12" fill="none" stroke="#f4f7fa" stroke-width="8"/>
+  <rect x="650" y="94" width="30" height="16" rx="4" fill="#f4f7fa"/>
+  <rect x="626" y="190" width="78" height="34" rx="4" fill="#3ddc84"/>
+  <rect x="626" y="150" width="78" height="34" rx="4" fill="#3ddc84"/>
+  <rect x="626" y="126" width="78" height="18" rx="4" fill="#3ddc84" opacity="0.35"/>
+  <!-- grid pylon -->
+  <g stroke="#f4f7fa" stroke-width="6" stroke-linecap="round" fill="none" transform="translate(120 235) scale(0.8)">
+    <path d="M40 0l-28 90M40 0l28 90M22 50h36M30 25h20M0 22h80"/>
+  </g>
+  <!-- links -->
+  <g stroke="#ffc83d" stroke-width="5" stroke-dasharray="10 10" fill="none">
+    <path d="M200 130h100"/><path d="M500 165h110"/><path d="M400 240v20h-200"/>
+  </g>
+  <text x="400" y="398" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="76" fill="#ffffff">EG4 Web Monitor</text>
+  <text x="400" y="452" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" fill="#9fd0f0">Hybrid inverters · Gladys Assistant</text>
+</svg>
